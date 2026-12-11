@@ -25,7 +25,9 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
-      - uses: android-actions/setup-android@v3
+      # No setup-android step: GitHub's Ubuntu runners already include the Android SDK (ANDROID_HOME is set).
+      - name: Accept Android licenses (safe if already accepted)
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
       - name: Install packages
         run: npm ci
       - name: Generate native Android project
