@@ -1,0 +1,48 @@
+# PATH: .github/workflows/build-apk.yml
+# Builds an installable APK on GitHub's free runners. No Expo account needed.
+# Get the APK: GitHub repo -> Actions -> latest run -> Artifacts -> paise-apk. Push a tag like v1.0.0 to also publish it under Releases.
+name: Build APK
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: android-actions/setup-android@v3
+      - name: Install packages
+        run: npm ci
+      - name: Generate native Android project
+        run: npx expo prebuild --platform android --no-install
+      - name: Build release APK (arm64 only, faster)
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a
+      - name: Rename APK
+        run: cp android/app/build/outputs/apk/release/app-release.apk paise.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: paise-apk
+          path: paise.apk
+      - name: Publish to Releases (tags only)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: paise.apk
