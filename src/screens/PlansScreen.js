@@ -1,6 +1,6 @@
 // PATH: src/screens/PlansScreen.js (Step 12: Bills tab + BillSheet, Goals tab + GoalSheet + AmountSheet)
 import React, { useState, useEffect } from 'react';
-import { Alert, ScrollView, Text, View, TextInput, Keyboard, Pressable } from 'react-native';
+import { Alert, ScrollView, Text, View, TextInput, Keyboard } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { GlassCard } from '../components/Glass';
@@ -122,7 +122,7 @@ export default function PlansScreen() {
     const progress = goalProgress(goal);
     const chartColorIndex = index % 8;
     return (
-      <Pressable key={goal.id} onPress={() => openGoalSheet(goal)} style={{ flex: 1 }}>
+      <PressScale key={goal.id} onPress={() => openGoalSheet(goal)} style={{ flex: 1 }} scale={0.985}>
         <GlassCard padding={16} style={{ flex: 1, minWidth: 140 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
             <Ring
@@ -142,7 +142,7 @@ export default function PlansScreen() {
           <View style={{ height: 12 }} />
           <Button variant="glass" label="Add money" onPress={() => openAmountSheet(goal)} />
         </GlassCard>
-      </Pressable>
+      </PressScale>
     );
   };
 
