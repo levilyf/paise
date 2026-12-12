@@ -1,28 +1,16 @@
 #!/usr/bin/env python3
-"""Patch settings.gradle(.kts) to add pluginManagement with gradlePluginPortal."""
+"""Patch settings.gradle(.kts) files to add pluginManagement with gradlePluginPortal."""
 import sys
 import os
 
-# Try both .kts and non-.kts versions
-for fname in ["android/settings.gradle.kts", "android/settings.gradle"]:
-    path = fname
-    if os.path.exists(path):
-        print(f"Found: {path}")
-        break
-else:
-    print(f"Current directory: {os.getcwd()}")
-    print(f"Android dir contents: {os.listdir('android') if os.path.exists('android') else 'NO ANDROID DIR'}")
-    print("ERROR: Neither settings.gradle.kts nor settings.gradle found!")
-    sys.exit(1)
+def patch_file(path):
+    """Patch a settings.gradle(.kts) file to add pluginManagement."""
+    print(f"Patching: {path}")
+    with open(path, "r") as f:
+        content = f.read()
 
-path = "android/settings.gradle.kts" if os.path.exists("android/settings.gradle.kts") else "android/settings.gradle"
-print(f"Patching: {path}")
-
-with open(path, "r") as f:
-    content = f.read()
-
-if "pluginManagement" not in content:
-    plugin_mgmt = """pluginManagement {
+    if "pluginManagement" not in content:
+        plugin_mgmt = """pluginManagement {
   repositories {
     gradlePluginPortal()
     google()
@@ -31,8 +19,41 @@ if "pluginManagement" not in content:
 }
 
 """
-    with open(path, "w") as f:
-        f.write(plugin_mgmt + content)
-    print(f"Patched: {path}")
+        with open(path, "w") as f:
+            f.write(plugin_mgmt + content)
+        print(f"Patched: {path}")
+    else:
+        print(f"Already patched: {path}")
+
+def find_and_patch(base_dir, filename):
+    """Find and patch a settings file."""
+    path = os.path.join(base_dir, filename)
+    if os.path.exists(path):
+        patch_file(path)
+        return True
+    return False
+
+# Patch project settings (both .kts and .gradle)
+project_settings_kts = "android/settings.gradle.kts"
+project_settings = "android/settings.gradle"
+
+patched = False
+if os.path.exists(project_settings_kts):
+    patch_file(project_settings_kts)
+    patched = True
+elif os.path.exists("android/settings.gradle"):
+    patch_file("android/settings.gradle")
+    patched = True
+
+if not patched:
+    print("ERROR: No project settings.gradle(.kts) found!")
+    sys.exit(1)
+
+# Also patch the React Native Gradle plugin settings
+rn_gradle_plugin_settings = "node_modules/@react-native/gradle-plugin/settings.gradle.kts"
+if os.path.exists(rn_gradle_plugin_settings):
+    patch_file(rn_gradle_plugin_settings)
 else:
-    print("Already patched")
+    print(f"Warning: {rn_gradle_plugin_settings} not found")
+
+print("All patching complete")
