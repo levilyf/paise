@@ -32,34 +32,17 @@ jobs:
         run: npm ci
       - name: Generate native Android project
         run: npx expo prebuild --platform android --no-install
-      - name: Configure Gradle plugin repositories for universal build
-        working-directory: android
-        run: |
-          if ! grep -q "pluginManagement" settings.gradle.kts; then
-            cat > /tmp/plugin_mgmt.txt << 'EOF'
-pluginManagement {
-  repositories {
-    gradlePluginPortal()
-    google()
-    mavenCentral()
-  }
-}
-
-EOF
-            cat /tmp/plugin_mgmt.txt settings.gradle.kts > /tmp/new_settings.gradle.kts
-            mv /tmp/new_settings.gradle.kts settings.gradle.kts
-          fi
       - name: Debug info (prints where the app entry file is resolved)
         run: |
           echo "--- package.json main:"; node -p "require('./package.json').main"
           echo "--- root files:"; ls -la
           echo "--- resolveAppEntry result:"; node -e "require('expo/scripts/resolveAppEntry')" "$PWD" android absolute || true
           echo "--- android/app/build.gradle lines 8-16:"; sed -n 8,16p android/app/build.gradle
-      - name: Build release APK (universal: arm64 + arm32)
+      - name: Build release APK (arm64 only - compatible with most modern devices)
         working-directory: android
         run: |
           chmod +x gradlew
-          ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a,armeabi-v7a
+          ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a
       - name: Rename APK
         run: cp android/app/build/outputs/apk/release/app-release.apk paise.apk
       - uses: actions/upload-artifact@v4
