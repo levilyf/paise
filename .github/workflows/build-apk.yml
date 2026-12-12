@@ -38,11 +38,11 @@ jobs:
           echo "--- root files:"; ls -la
           echo "--- resolveAppEntry result:"; node -e "require('expo/scripts/resolveAppEntry')" "$PWD" android absolute || true
           echo "--- android/app/build.gradle lines 8-16:"; sed -n 8,16p android/app/build.gradle
-      - name: Build release APK (arm64 only - compatible with most modern devices)
+      - name: Build release APK (universal: arm64 + arm32)
         working-directory: android
         run: |
           chmod +x gradlew
-          ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a
+          ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a,armeabi-v7a
       - name: Rename APK
         run: cp android/app/build/outputs/apk/release/app-release.apk paise.apk
       - uses: actions/upload-artifact@v4
