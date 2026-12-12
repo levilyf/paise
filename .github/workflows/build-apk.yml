@@ -35,22 +35,20 @@ jobs:
       - name: Configure Gradle plugin repositories for universal build
         working-directory: android
         run: |
-          python3 -c "
-import sys
-with open('settings.gradle.kts', 'r') as f:
-    content = f.read()
-if 'pluginManagement' not in content:
-    plugin_mgmt = '''pluginManagement {
+          if ! grep -q "pluginManagement" settings.gradle.kts; then
+            cat > /tmp/plugin_mgmt.txt << 'EOF'
+pluginManagement {
   repositories {
     gradlePluginPortal()
     google()
     mavenCentral()
   }
 }
-'''
-    with open('settings.gradle.kts', 'w') as f:
-        f.write(plugin_mgmt + content)
-"
+
+EOF
+            cat /tmp/plugin_mgmt.txt settings.gradle.kts > /tmp/new_settings.gradle.kts
+            mv /tmp/new_settings.gradle.kts settings.gradle.kts
+          fi
       - name: Debug info (prints where the app entry file is resolved)
         run: |
           echo "--- package.json main:"; node -p "require('./package.json').main"
