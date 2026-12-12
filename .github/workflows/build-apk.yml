@@ -33,8 +33,7 @@ jobs:
       - name: Generate native Android project
         run: npx expo prebuild --platform android --no-install
       - name: Configure Gradle plugin repositories for universal build
-        working-directory: android
-        run: python3 ../.github/scripts/patch-settings.py
+        run: python3 .github/scripts/patch-settings.py
       - name: Debug info (prints where the app entry file is resolved)
         run: |
           echo "--- package.json main:"; node -p "require('./package.json').main"
