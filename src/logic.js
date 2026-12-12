@@ -143,4 +143,7 @@ export function toCSV(txs) {
     .forEach((t) => rows.push([dayKey(new Date(t.date)), t.type || 'expense', t.category, t.amount]));
   return rows.map((r) => r.join(',')).join('\n');
 }
-export const goalProgress = (g) => (g.target > 0 ? Math.min(1, g.saved / g.target) : 0);
+export const goalProgress = (g) => {
+  if (!g || typeof g.target !== 'number' || typeof g.saved !== 'number') return 0;
+  return g.target > 0 ? Math.min(1, g.saved / g.target) : 0;
+};

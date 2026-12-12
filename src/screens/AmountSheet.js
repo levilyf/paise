@@ -12,6 +12,9 @@ export default function AmountSheet({ visible, onClose, goal, onSave }) {
 
   useEffect(() => { if (visible) setAmount(''); }, [visible]);
 
+  // Guard against null goal
+  if (!goal) return null;
+
   const num = parseFloat(amount || '0');
   const progress = goal.target > 0 ? Math.min(1, (goal.saved + num) / goal.target) : 0;
 

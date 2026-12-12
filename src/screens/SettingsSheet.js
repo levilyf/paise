@@ -183,6 +183,11 @@ export default function SettingsSheet({ visible, onClose }) {
             />
           </View>
 
+          {/* Save Settings */}
+          <View style={{ paddingHorizontal: 16, paddingTop: 4, paddingBottom: 8 }}>
+            <Button label="Save settings" onPress={validateAndSave} />
+          </View>
+
           {/* Export CSV */}
           <View style={{ paddingHorizontal: 16, paddingTop: 4, paddingBottom: 8 }}>
             <Button variant="glass" label="Export CSV" onPress={handleExportCSV} />
