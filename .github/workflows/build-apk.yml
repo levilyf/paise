@@ -38,6 +38,16 @@ jobs:
           echo "--- root files:"; ls -la
           echo "--- resolveAppEntry result:"; node -e "require('expo/scripts/resolveAppEntry')" "$PWD" android absolute || true
           echo "--- android/app/build.gradle lines 8-16:"; sed -n 8,16p android/app/build.gradle
+      - name: Configure Gradle plugin repositories
+        working-directory: android
+        run: |
+          echo "pluginManagement {" >> settings.gradle.kts
+          echo "  repositories {" >> settings.gradle.kts
+          echo "    gradlePluginPortal()" >> settings.gradle.kts
+          echo "    google()" >> settings.gradle.kts
+          echo "    mavenCentral()" >> settings.gradle.kts
+          echo "  }" >> settings.gradle.kts
+          echo "}" >> settings.gradle.kts
       - name: Build release APK (universal: arm64 + arm32)
         working-directory: android
         run: |
